@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/course.dart';
 import '../providers/course_provider.dart';
+import '../providers/profile_provider.dart';
 import '../widgets/error_view.dart';
 import '../widgets/explorer_widgets.dart';
+import '../widgets/role_guard.dart';
 import 'course_actions.dart';
 import 'course_form_page.dart';
 
@@ -17,19 +19,32 @@ import 'course_form_page.dart';
 // TAHAP 7:  Consumer membungkus tiap card agar hanya card yang rebuild
 // TAHAP 11: UI hanya membaca state async dari provider
 // TAHAP 13: aksi toggle dan buka detail memakai course_actions.dart
+//
+// WORKSHEET 9 (Praktik 4) - AUTHORIZATION PADA UI:
+//   Seeker : hanya melihat daftar & detail (tanpa tombol + / Edit / Hapus)
+//   Owner  : melihat + tambah, ubah, hapus
+//   Admin  : sama seperti owner (+ fitur administratif)
+// Ingat: ini hanya mengamankan tampilan. Database diamankan dengan RLS.
 // ---------------------------------------------------------------
 class CoursesScreen extends StatelessWidget {
   const CoursesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final role = context.watch<ProfileProvider>().role;
+
     return Scaffold(
       body: _buildBody(context),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CourseFormPage()),
+      // Tombol tambah hanya untuk owner / admin
+      floatingActionButton: RoleGuard(
+        role: role,
+        allowed: const ['owner', 'admin'],
+        child: FloatingActionButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CourseFormPage()),
+          ),
+          child: const Icon(Icons.add),
         ),
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -79,6 +94,8 @@ class CoursesScreen extends StatelessWidget {
 
   Widget _buildBody(BuildContext screenContext) {
     final provider = screenContext.watch<CourseProvider>();
+    // Hanya owner/admin yang boleh melihat tombol Edit & Hapus
+    final canManage = screenContext.watch<ProfileProvider>().canManageCourses;
 
     // 1) LOADING
     if (provider.isLoading) {
@@ -114,12 +131,17 @@ class CoursesScreen extends StatelessWidget {
                 onTap: () => openCourseDetail(context, course),
                 onToggleFavorite: () =>
                     toggleFavoriteWithFeedback(context, course),
-                onEdit: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => CourseFormPage(course: course),
-                  ),
-                ),
-                onDelete: () => _confirmAndDelete(screenContext, course),
+                // null untuk seeker -> tombol Edit/Hapus tidak aktif/tampil
+                onEdit: canManage
+                    ? () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => CourseFormPage(course: course),
+                          ),
+                        )
+                    : null,
+                onDelete: canManage
+                    ? () => _confirmAndDelete(screenContext, course)
+                    : null,
               );
             },
           );

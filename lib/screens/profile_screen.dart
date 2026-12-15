@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/course_provider.dart';
+import '../providers/profile_provider.dart';
 import '../services/auth_service.dart';
-import '../services/profile_service.dart';
 import '../student_info.dart';
 import '../tahap_13.dart' show FeedbackForm; // reusable widget #3
 import 'login_page.dart';
@@ -11,77 +11,63 @@ import 'login_page.dart';
 // ---------------------------------------------------------------
 // PROFILE: identitas + data akun (Nama, Email, Role) + Logout + feedback
 // TAHAP 7: Consumer pada satu bagian kecil (jumlah favorit)
-// WORKSHEET 9 (Praktik 2-3): Logout, currentUser, currentUserRole
+// WORKSHEET 9: data akun dibaca dari ProfileProvider (shared state)
 // ---------------------------------------------------------------
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  late final Future<UserProfile?> _profileFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _profileFuture = ProfileService().getMyProfile();
-  }
-
-  Future<void> _logout() async {
+  Future<void> _logout(BuildContext context) async {
+    final profileProvider = context.read<ProfileProvider>();
     await AuthService.instance.logout(); // Session Removed
-    if (!mounted) return;
+    profileProvider.clear(); // role user lama tidak boleh terbawa
+    if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => false,
     );
   }
 
-  Widget _accountInfo() {
-    return FutureBuilder<UserProfile?>(
-      future: _profileFuture,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-        if (snap.hasError || snap.data == null) {
-          return const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: Text('Gagal memuat profil')),
-          );
-        }
-        final p = snap.data!;
-        return Card(
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.person),
-                title: const Text('Nama'),
-                subtitle: Text(p.name.isEmpty ? '-' : p.name),
-              ),
-              ListTile(
-                leading: const Icon(Icons.email),
-                title: const Text('Email'),
-                subtitle: Text(p.email),
-              ),
-              ListTile(
-                leading: const Icon(Icons.badge),
-                title: const Text('Role'),
-                subtitle: Text(p.role),
-              ),
-            ],
+  Widget _accountInfo(ProfileProvider pp) {
+    if (pp.isLoading) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final p = pp.profile;
+    if (pp.error != null || p == null) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: Text('Gagal memuat profil')),
+      );
+    }
+    return Card(
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.person),
+            title: const Text('Nama'),
+            subtitle: Text(p.name.isEmpty ? '-' : p.name),
           ),
-        );
-      },
+          ListTile(
+            leading: const Icon(Icons.email),
+            title: const Text('Email'),
+            subtitle: Text(p.email),
+          ),
+          ListTile(
+            leading: const Icon(Icons.badge),
+            title: const Text('Role'),
+            subtitle: Text(p.role),
+          ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final profileProvider = context.watch<ProfileProvider>();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Center(
@@ -115,10 +101,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
               ),
               const SizedBox(height: 12),
-              _accountInfo(),
+              _accountInfo(profileProvider),
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed: _logout,
+                onPressed: () => _logout(context),
                 icon: const Icon(Icons.logout),
                 label: const Text('Logout'),
               ),

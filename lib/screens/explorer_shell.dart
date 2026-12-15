@@ -1,5 +1,8 @@
 // Nama: I Gusti Ayu Putu Jelantik | NIM: 2415051053
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/course_provider.dart';
+import '../providers/profile_provider.dart';
 import '../widgets/explorer_widgets.dart';
 import 'courses_screen.dart';
 import 'favorites_screen.dart';
@@ -15,6 +18,8 @@ import 'profile_screen.dart';
 //  3. selectedIndex    -> LOCAL  (hanya untuk navigasi shell)
 //  4. showLecturer     -> LOCAL  (show/hide info dosen di Detail)
 //  5. isWide (layout)  -> LOCAL  (turunan ukuran layar)
+//
+// WORKSHEET 9: profile + role dimuat sekali di sini (ProfileProvider)
 // ---------------------------------------------------------------
 class ExplorerShell extends StatefulWidget {
   const ExplorerShell({super.key});
@@ -26,10 +31,25 @@ class ExplorerShell extends StatefulWidget {
 class _ExplorerShellState extends State<ExplorerShell> {
   int selectedIndex = 0; // local state
 
+  @override
+  void initState() {
+    super.initState();
+    // Muat profile, role, dan course setelah frame pertama selesai dibangun.
+    // Course dimuat ulang karena RLS: data baru bisa dibaca setelah login.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ProfileProvider>().load();
+      context.read<CourseProvider>().loadCourses();
+    });
+  }
+
   void onSelect(int index) => setState(() => selectedIndex = index);
 
   @override
   Widget build(BuildContext context) {
+    final role = context.watch<ProfileProvider>().role;
+    final title = 'Course Explorer ($role)';
+
     final pages = <Widget>[
       const HomeScreen(),
       const CoursesScreen(),
@@ -50,7 +70,7 @@ class _ExplorerShellState extends State<ExplorerShell> {
 
         if (!isWide) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Course Explorer')),
+            appBar: AppBar(title: Text(title)),
             body: body,
             bottomNavigationBar: NavigationBar(
               selectedIndex: selectedIndex,
@@ -66,7 +86,7 @@ class _ExplorerShellState extends State<ExplorerShell> {
         }
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Course Explorer')),
+          appBar: AppBar(title: Text(title)),
           body: Row(
             children: [
               NavigationRail(

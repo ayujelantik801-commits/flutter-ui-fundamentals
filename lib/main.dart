@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'config/supabase_config.dart';
 import 'providers/course_provider.dart';
+import 'providers/profile_provider.dart';
 import 'repositories/course_repository.dart';
 // ignore: unused_import
 import 'services/course_api_service.dart'; // tetap ada untuk berpindah ke REST
@@ -30,8 +31,14 @@ Future<void> main() async {
   final repository = CourseRepository(dataSource);
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => CourseProvider(repository)..loadCourses(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => CourseProvider(repository)..loadCourses(),
+        ),
+        // WORKSHEET 9: profile + role user yang sedang login
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
+      ],
       child: const CourseExplorerApp(),
     ),
   );
