@@ -2,18 +2,32 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/course_provider.dart';
+import '../services/auth_service.dart';
 import '../student_info.dart';
 import '../tahap_13.dart' show FeedbackForm; // reusable widget #3
+import 'login_page.dart';
 
 // ---------------------------------------------------------------
-// PROFILE: identitas + form feedback (scrollable)
+// PROFILE: identitas + email akun + tombol Logout + form feedback
 // TAHAP 7: Consumer pada satu bagian kecil (jumlah favorit)
+// WORKSHEET 9 (Praktik 2): menampilkan email user & tombol Logout
 // ---------------------------------------------------------------
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  Future<void> _logout(BuildContext context) async {
+    await AuthService.instance.logout(); // Session Removed
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = AuthService.instance.currentUser;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Center(
@@ -37,6 +51,9 @@ class ProfileScreen extends StatelessWidget {
               ),
               const Center(child: Text(studentId)),
               const SizedBox(height: 4),
+              // Email akun yang sedang login (dari session Supabase)
+              Center(child: Text('Login sebagai: ${user?.email ?? '-'}')),
+              const SizedBox(height: 4),
               // Hanya baris ini yang dibangun ulang saat favorites berubah
               Consumer<CourseProvider>(
                 builder: (context, provider, _) {
@@ -45,6 +62,12 @@ class ProfileScreen extends StatelessWidget {
                     child: Text('Course favorit: ${provider.favorites.length}'),
                   );
                 },
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => _logout(context),
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
               ),
               const Divider(height: 32),
               const Text(
