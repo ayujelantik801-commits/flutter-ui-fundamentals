@@ -1,6 +1,5 @@
-// Nama: I Gusti Ayu Putu Jelantik | NIM: 2415051053
 import 'package:flutter/material.dart';
-import 'screens/explorer_shell.dart';
+import 'screens/login_page.dart';
 
 class CourseExplorerApp extends StatelessWidget {
   const CourseExplorerApp({super.key});
@@ -10,7 +9,7 @@ class CourseExplorerApp extends StatelessWidget {
     return MaterialApp(
       title: 'Course Explorer',
       theme: ThemeData(colorSchemeSeed: Colors.deepPurple, useMaterial3: true),
-      home: const ExplorerShell(),
+      home: const LoginPage(),
     );
   }
 }
