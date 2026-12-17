@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "338896493944",
+    "project_id": "course-explorer-f1acd",
+    "storage_bucket": "course-explorer-f1acd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:338896493944:android:d2c49f15dd8ac06239bc8d",
+        "android_client_info": {
+          "package_name": "com.example.lat2ayujelantik"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDmtChsWTTXHN94TvujeZBC0yNnU9NM3Js"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

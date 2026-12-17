@@ -1,8 +1,11 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'config/supabase_config.dart';
+import 'firebase_options.dart';
 import 'providers/course_provider.dart';
 import 'providers/profile_provider.dart';
 import 'repositories/course_repository.dart';
@@ -17,8 +20,22 @@ const String studentId = '2415051053';
 // Dipakai hanya jika berpindah ke REST (json-server).
 const String apiBaseUrl = 'http://localhost:3000';
 
+/// Firebase Messaging hanya dikonfigurasi untuk Android (dan iOS).
+/// Di Windows/Web, inisialisasi dilewati agar app tetap bisa dijalankan.
+bool get _firebaseSupported =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // WORKSHEET 9 (Praktik 7): inisialisasi Firebase
+  if (_firebaseSupported) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
 
   await Supabase.initialize(
     url: supabaseUrl,
