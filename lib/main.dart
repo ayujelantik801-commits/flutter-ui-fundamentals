@@ -13,6 +13,7 @@ import 'repositories/course_repository.dart';
 import 'services/course_api_service.dart'; // tetap ada untuk berpindah ke REST
 import 'services/course_data_source.dart';
 import 'services/course_supabase_service.dart';
+import 'services/notification_service.dart';
 
 const String studentName = 'I Gusti Ayu Putu Jelantik';
 const String studentId = '2415051053';
@@ -59,4 +60,7 @@ Future<void> main() async {
       child: const CourseExplorerApp(),
     ),
   );
+  if (_firebaseSupported) {
+    await NotificationService.instance.requestPermission();
+  }
 }
