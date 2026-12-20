@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -36,6 +37,8 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    // WORKSHEET 9 (Praktik 10): handler untuk Background & Terminated
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
 
   await Supabase.initialize(
@@ -60,7 +63,4 @@ Future<void> main() async {
       child: const CourseExplorerApp(),
     ),
   );
-  if (_firebaseSupported) {
-    await NotificationService.instance.requestPermission();
-  }
 }

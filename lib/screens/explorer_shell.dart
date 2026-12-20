@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/course_provider.dart';
 import '../providers/profile_provider.dart';
+import '../services/notification_service.dart';
 import '../widgets/explorer_widgets.dart';
 import 'courses_screen.dart';
 import 'favorites_screen.dart';
@@ -40,6 +41,8 @@ class _ExplorerShellState extends State<ExplorerShell> {
       if (!mounted) return;
       context.read<ProfileProvider>().load();
       context.read<CourseProvider>().loadCourses();
+      // WORKSHEET 9 (Praktik 8-10): permission, token, listener notifikasi
+      NotificationService.instance.init();
     });
   }
 
